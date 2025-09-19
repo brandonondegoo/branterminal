@@ -1,0 +1,30 @@
+{
+  "name": "branterminal-extension",
+  "version": "0.1.0",
+  "description": "Chrome extension for detecting honeypot Solana memecoins when trading on Axiom and Padre platforms",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:watch": "node scripts/build.mjs --watch",
+    "clean": "rimraf dist",
+    "lint": "echo 'No linter configured'",
+    "test": "echo 'No tests yet' && exit 0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.12",
+    "esbuild": "^0.25.10",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.9.2"
+  },
+  "keywords": [
+    "solana",
+    "honeypot",
+    "chrome-extension",
+    "memecoin",
+    "axiom",
+    "padre"
+  ],
+  "author": "",
+  "license": "UNLICENSED"
+}

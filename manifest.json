@@ -1,0 +1,44 @@
+{
+  "name": "Solana Honeypot Guard",
+  "description": "Detect honeypot Solana tokens on Axiom and Padre; scan clipboard or selected text.",
+  "version": "0.1.0",
+  "manifest_version": 3,
+  "action": {
+    "default_title": "Scan Clipboard",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "clipboardRead"
+  ],
+  "host_permissions": [
+    "https://axiom.trade/*",
+    "https://trade.padre.gg/*",
+    "https://api.rugcheck.xyz/*",
+    "https://public-api.birdeye.so/*",
+    "https://api.helius.xyz/*",
+    "https://api.solscan.io/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://axiom.trade/*",
+        "https://trade.padre.gg/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options.html",
+  "web_accessible_resources": [
+    {
+      "resources": ["styles/inject.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

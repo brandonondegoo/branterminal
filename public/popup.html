@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solana Honeypot Guard</title>
+  <style>
+    :root {
+      --color-primary: #9945FF;
+      --color-secondary: #14F195;
+      --color-background: #121212;
+      --color-text: #FFFFFF;
+      --color-card: #1E1E1E;
+      --color-border: #333333;
+      --color-success: #14F195;
+      --color-warning: #FFD700;
+      --color-danger: #FF5252;
+      --border-radius: 8px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background-color: var(--color-background);
+      color: var(--color-text);
+      width: 340px;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 12px;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      margin: 0;
+      font-weight: 600;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      background-color: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--border-radius);
+      color: var(--color-text);
+      font-size: 14px;
+      box-sizing: border-box;
+      margin-bottom: 8px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: var(--border-radius);
+      background-color: var(--color-primary);
+      color: var(--color-text);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      font-size: 14px;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    button.secondary {
+      background-color: var(--color-card);
+      border: 1px solid var(--color-border);
+    }
+
+    .results {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .results.visible {
+      display: block;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .result-header h2 {
+      font-size: 16px;
+      margin: 0;
+      margin-right: 8px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-badge.safe {
+      background-color: rgba(20, 241, 149, 0.2);
+      color: var(--color-success);
+    }
+
+    .status-badge.warning {
+      background-color: rgba(255, 215, 0, 0.2);
+      color: var(--color-warning);
+    }
+
+    .status-badge.danger {
+      background-color: rgba(255, 82, 82, 0.2);
+      color: var(--color-danger);
+    }
+
+    .providers {
+      background-color: var(--color-card);
+      border-radius: var(--border-radius);
+      padding: 12px;
+    }
+
+    .provider-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .provider-item:last-child {
+      border-bottom: none;
+    }
+
+    .provider-name {
+      font-weight: 500;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px 0;
+      display: none;
+    }
+
+    .loading.visible {
+      display: block;
+    }
+
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top: 3px solid var(--color-primary);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .address-display {
+      font-size: 12px;
+      color: #888;
+      word-break: break-all;
+      margin-bottom: 12px;
+      padding: 8px;
+      background-color: rgba(0,0,0,0.2);
+      border-radius: var(--border-radius);
+      display: none;
+    }
+
+    .address-display.visible {
+      display: block;
+    }
+
+    .error-message {
+      color: var(--color-danger);
+      font-size: 14px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .error-message.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Solana Honeypot Guard</h1>
+  </div>
+
+  <div class="input-group">
+    <input type="text" id="address-input" placeholder="Paste or use Clipboard" />
+    <div class="button-group">
+      <button id="scan-btn">Scan</button>
+      <button id="clipboard-btn" class="secondary">Paste from Clipboard</button>
+    </div>
+    <div class="error-message" id="error-message"></div>
+  </div>
+
+  <div class="address-display" id="address-display"></div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div>Scanning token...</div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="result-header">
+      <h2>Results</h2>
+      <div class="status-badge" id="overall-status">Unknown</div>
+    </div>
+    <div class="providers" id="provider-results">
+      <!-- Provider results will be inserted here by JavaScript -->
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
